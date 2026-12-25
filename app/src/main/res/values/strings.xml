@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Volume Ambient</string>
+    <string name="notification_channel">Volume Ambient</string>
+    <string name="notification_title">กำลังตรวจวัดเสียงรอบข้าง</string>
+</resources>
