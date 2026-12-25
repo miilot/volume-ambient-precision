@@ -136,7 +136,7 @@ fun VolumeAmbientScreen(
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF222A33))
                     ) {
                         Text(
-                            "หมายเหตุ: ไมโครโฟนรายงาน dBFS โดยประมาณ ไม่ใช่ dBA ที่ผ่านการสอบเทียบ โหมดปลอดภัยเป็นเพียงเพดานระดับเสียงสื่อ ไม่ใช่การรับรองมาตรฐาน WHO แอปปรับได้เฉพาะ STREAM_MUSIC และหยุดเมื่อพบหูฟังภายนอก",
+                            "หมายเหตุ: ไมโครโฟนรายงาน dBFS โดยประมาณ ไม่ใช่ dBA ที่ผ่านการสอบเทียบ โหมดจำกัดเสียงไม่ใช่การรับรอง WHO เสียงจากลำโพงอาจรบกวนการวัด แอปปรับได้เฉพาะ STREAM_MUSIC และหยุดเมื่อพบหูฟังภายนอก",
                             modifier = Modifier.padding(16.dp),
                             color = Color(0xFFCAD2DC),
                             style = MaterialTheme.typography.bodySmall

@@ -1,10 +1,14 @@
 package com.example.smartambientvolume.service
 
 import android.Manifest
+import android.app.PendingIntent
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.core.content.ContextCompat
+import com.example.smartambientvolume.MainActivity
 
 class AmbientTileService : TileService() {
     override fun onStartListening() {
@@ -16,12 +20,29 @@ class AmbientTileService : TileService() {
         super.onClick()
         val nextRunning = !AmbientState.state.value.isRunning
         if (nextRunning) {
-            if (ContextCompat.checkSelfPermission(
+            val hasMicrophonePermission = ContextCompat.checkSelfPermission(
                     this,
                     Manifest.permission.RECORD_AUDIO
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
+                ) == PackageManager.PERMISSION_GRANTED
+            val hasNotificationPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            if (!hasMicrophonePermission || !hasNotificationPermission) {
                 updateTile(false)
+                val intent = Intent(this, MainActivity::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    val openApp = PendingIntent.getActivity(
+                        this,
+                        0,
+                        intent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
+                    startActivityAndCollapse(openApp)
+                } else {
+                    startActivityAndCollapse(intent)
+                }
                 return
             }
             AmbientVolumeService.start(this)

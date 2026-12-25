@@ -20,16 +20,31 @@ import com.example.smartambientvolume.ui.VolumeAmbientScreen
 class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        if (results[Manifest.permission.RECORD_AUDIO] == true ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
+    ) { _ ->
+        if (hasRequiredPermissions()) {
             AmbientVolumeService.start(this)
-        } else {
+        } else if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.RECORD_AUDIO
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
             Toast.makeText(this, "ต้องอนุญาตไมโครโฟนเพื่อวัดเสียงรอบข้าง", Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, "ต้องอนุญาตการแจ้งเตือนเพื่อแสดงสถานะการทำงาน", Toast.LENGTH_LONG)
+                .show()
         }
     }
+
+    private fun hasRequiredPermissions(): Boolean =
+        ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,20 +53,29 @@ class MainActivity : ComponentActivity() {
             VolumeAmbientScreen(
                 state = state,
                 onStart = {
-                    if (ContextCompat.checkSelfPermission(
-                            this,
-                            Manifest.permission.RECORD_AUDIO
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        AmbientVolumeService.start(this)
-                    } else {
-                        val permissions = buildList {
-                            add(Manifest.permission.RECORD_AUDIO)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val missingPermissions = buildList {
+                        if (!hasRequiredPermissions()) {
+                            if (ContextCompat.checkSelfPermission(
+                                    this@MainActivity,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                add(Manifest.permission.RECORD_AUDIO)
+                            }
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(
+                                    this@MainActivity,
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
                                 add(Manifest.permission.POST_NOTIFICATIONS)
                             }
                         }
-                        permissionLauncher.launch(permissions.toTypedArray())
+                    }
+                    if (missingPermissions.isEmpty()) {
+                        AmbientVolumeService.start(this)
+                    } else {
+                        permissionLauncher.launch(missingPermissions.toTypedArray())
                     }
                 },
                 onStop = { AmbientVolumeService.stop(this) },
