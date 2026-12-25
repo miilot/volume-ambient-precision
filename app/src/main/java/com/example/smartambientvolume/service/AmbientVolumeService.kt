@@ -177,8 +177,15 @@ class AmbientVolumeService : Service() {
             val supported = usage == AudioAttributes.USAGE_MEDIA ||
                 usage == AudioAttributes.USAGE_GAME ||
                 usage == AudioAttributes.USAGE_ASSISTANT
-            val isActive = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || config.isActive
-            supported && isActive
+            val playbackActive = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                true
+            } else {
+                runCatching {
+                    val method = config.javaClass.getMethod("isActive")
+                    method.invoke(config) as? Boolean == true
+                }.getOrElse { true }
+            }
+            supported && playbackActive
         }
         AmbientState.update {
             it.copy(
